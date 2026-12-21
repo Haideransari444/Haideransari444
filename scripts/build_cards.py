@@ -234,45 +234,301 @@ def sprite(rows, x, y, px, colors):
     return out
 
 
+# ---------------------------------------------------------------- pixel icons
+# '#' ink, 'y' butter, 'r' rose, 'g' sage, 'G' dark sage, 'b' sky, 'l' lilac,
+# 'w' white, 'p' paper-2, 'm' muted, 'c' = colour passed in by the caller.
+ICONS = {
+    "scroll": [
+        ".########.",
+        "#yyyyyyyy#",
+        ".#wwwwww#.",
+        ".#w####w#.",
+        ".#wwwwww#.",
+        ".#w###ww#.",
+        ".#wwwwww#.",
+        "#yyyyyyyy#",
+        ".########.",
+    ],
+    "pack": [
+        "...####...",
+        "..#....#..",
+        ".########.",
+        "#rrrrrrrr#",
+        "#rr####rr#",
+        "#rr#yy#rr#",
+        "#rr####rr#",
+        "#rrrrrrrr#",
+        ".########.",
+    ],
+    "trophy": [
+        ".########.",
+        "##yyyyyy##",
+        "#.#yyyy#.#",
+        ".##yyyy##.",
+        "...#yy#...",
+        "....##....",
+        "...####...",
+        "..#mmmm#..",
+        "..######..",
+    ],
+    "snake": [
+        "..####....",
+        ".#gggg#...",
+        ".#g#gg#...",
+        ".#gggg#.r.",
+        "..##gg#r..",
+        "....#gg#..",
+        ".####gg#..",
+        "#gggggg#..",
+        ".######...",
+    ],
+    "door": [
+        "..####..",
+        ".#cccc#.",
+        "#cccccc#",
+        "#c#cc#c#",
+        "#c#cc#c#",
+        "#cccccc#",
+        "#ccccy##",
+        "#cccccc#",
+        "#c#cc#c#",
+        "#cccccc#",
+        "########",
+    ],
+    "key": [
+        ".###.......",
+        "#yyy#......",
+        "#y.y#######",
+        "#yyy#y#.#y#",
+        ".###.......",
+    ],
+    "lock": [
+        "..####..",
+        ".#....#.",
+        ".#....#.",
+        "########",
+        "#yyyyyy#",
+        "#yy##yy#",
+        "#yy##yy#",
+        "#yyyyyy#",
+        "########",
+    ],
+    "star": [
+        "...#...",
+        "..#c#..",
+        ".#ccc#.",
+        "#ccccc#",
+        ".#ccc#.",
+        ".#c#c#.",
+        ".#...#.",
+    ],
+    "check": [
+        "......#",
+        ".....##",
+        "#...##.",
+        "##.##..",
+        ".###...",
+        "..#....",
+    ],
+    "play": [
+        "#....",
+        "##...",
+        "###..",
+        "####.",
+        "###..",
+        "##...",
+        "#....",
+    ],
+    "sun": [
+        "..####..",
+        ".######.",
+        "########",
+        "########",
+        "########",
+        "########",
+        ".######.",
+        "..####..",
+    ],
+    "cloud": [
+        "....####......",
+        "..########.##.",
+        ".#############",
+        "##############",
+        ".############.",
+    ],
+}
+
+
+def icon(name, x, y, px, c=BUTTER, ink=INK, override=None):
+    colors = {"#": ink, "y": BUTTER, "r": ROSE, "g": SAGE, "G": SAGE_D, "b": SKY,
+              "l": LILAC, "w": "#FFFFFF", "p": PAPER_2, "m": MUTED, "c": c}
+    if override:
+        colors.update(override)
+    return sprite(ICONS[name], x, y, px, colors)
+
+
+def icon_size(name, px):
+    rows = ICONS[name]
+    return len(rows[0]) * px, len(rows) * px
+
+
+def pixel_stars(x, y, n, total=5, px=3):
+    out, w = "", 7 * px + 3
+    for i in range(total):
+        out += icon("star", x + i * w, y, px, BUTTER) if i < n else icon("star", x + i * w, y, px, PAPER_2, ink=FAINT)
+    return out, total * w
+
+
+# ---------------------------------------------------------------- banners
+def build_banner(title: str, sub: str, ico: str, tile: str) -> str:
+    W, H = 1000, 84
+    b = f'<rect x="8" y="12" width="60" height="60" rx="10" fill="{INK}"/>'
+    b += f'<rect x="4" y="8" width="60" height="60" rx="10" fill="{tile}" stroke="{INK}" stroke-width="2.5"/>'
+    iw, ih = icon_size(ico, 4)
+    b += icon(ico, 4 + (60 - iw) / 2, 8 + (60 - ih) / 2, 4)
+    b += t(88, 42, title, 26, 800, extra='letter-spacing="3"')
+    b += t(88, 64, sub, 13, 500, MUTED)
+    tx = 88 + len(title) * 26 * 0.6 + len(title) * 3 + 18
+    b += (f'<line x1="{tx:.0f}" y1="34" x2="{W - 10}" y2="34" stroke="{FAINT}" stroke-width="3" '
+          f'stroke-dasharray="3 7" stroke-linecap="round"/>')
+    return svg(W, H, b)
+
+
+def build_doors() -> str:
+    W, H = 1000, 250
+    doors = [("1", "recruit me", SKY), ("2", "report a bug", SAGE), ("3", "buy me a chai", BUTTER), ("4", "do not open", ROSE)]
+    style = "@keyframes glow{0%,100%{opacity:.25}50%{opacity:.7}}.glow{animation:glow 2.4s steps(3) infinite}"
+    b = card(8, 8, W - 24, H - 24, PAPER)
+    b += f'<rect x="8" y="{H - 66}" width="{W - 24}" height="50" fill="{PAPER_2}"/>'
+    b += f'<line x1="8" y1="{H - 66}" x2="{W - 16}" y2="{H - 66}" stroke="{INK}" stroke-width="2"/>'
+    b += f'<rect x="8" y="8" width="{W - 24}" height="{H - 24}" rx="12" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+    px = 10
+    dw, dh = icon_size("door", px)
+    gapx = (W - 24 - 4 * dw) / 5
+    for i, (n, label, col) in enumerate(doors):
+        x = 8 + gapx * (i + 1) + dw * i
+        y = H - 66 - dh
+        if n == "4":
+            b += f'<rect class="glow" x="{x - 8}" y="{y - 8}" width="{dw + 16}" height="{dh + 8}" rx="6" fill="{ROSE}"/>'
+        b += icon("door", x, y, px, c=col)
+        b += t(x + dw / 2, y - 14, f"DOOR {n}", 12, 800, MUTED, "middle", extra='letter-spacing="2"')
+        b += t(x + dw / 2, H - 36, label, 14, 700, anchor="middle")
+    return svg(W, H, b, style)
+
+
+def build_dialog() -> str:
+    W, H = 1000, 176
+    lines = [
+        "Ah, a traveler. This is Muzammil. He builds AI agents, RAG systems",
+        "and the backends that keep them from falling over. He codes for the",
+        "love of the game, so we gave him an XP bar. It's real. It refreshes nightly.",
+    ]
+    style = (
+        "@keyframes type{from{transform:translateX(0)}to{transform:translateX(900px)}}"
+        "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
+        ".blink{animation:blink 1s steps(1) infinite}"
+        ".c{transform:translateX(900px)}"
+        ".c1{animation:type 2.2s steps(46) .3s backwards}"
+        ".c2{animation:type 2.2s steps(46) 2.5s backwards}"
+        ".c3{animation:type 2.2s steps(46) 4.7s backwards}"
+    )
+    b = card(8, 26, W - 24, H - 40, PAPER)
+    b += f'<rect x="16" y="34" width="{W - 40}" height="{H - 56}" rx="7" fill="none" stroke="{INK}" stroke-width="1.2"/>'
+    b += f'<defs><clipPath id="txt"><rect x="30" y="50" width="{W - 70}" height="{H - 80}"/></clipPath></defs>'
+    for i, line in enumerate(lines):
+        b += t(40, 78 + i * 26, line, 16, 500)
+    b += '<g clip-path="url(#txt)">'
+    for i in range(3):
+        b += f'<rect class="c c{i + 1}" x="34" y="{60 + i * 26}" width="{W - 60}" height="26" fill="{PAPER}"/>'
+    b += "</g>"
+    # name tab
+    b += f'<rect x="40" y="10" width="150" height="30" rx="6" fill="{BUTTER}" stroke="{INK}" stroke-width="2.5"/>'
+    b += t(115, 31, "OLD FARMER", 13, 800, anchor="middle", extra='letter-spacing="2"')
+    b += f'<polygon class="blink" points="{W - 58},{H - 40} {W - 44},{H - 40} {W - 51},{H - 31}" fill="{INK}"/>'
+    return svg(W, H, b, style)
+
+
 # ---------------------------------------------------------------- cards
 def build_header() -> str:
-    W, H = 1000, 300
+    W, H = 1000, 340
     style = (
         "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
-        "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}"
+        "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}"
         "@keyframes chew{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}"
+        "@keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(-1100px)}}"
         ".blink{animation:blink 1.1s steps(1) infinite}"
-        ".bob{animation:bob 2.4s ease-in-out infinite}"
-        ".chew{animation:chew .5s steps(2) infinite}"
+        ".bob{animation:bob 2.4s steps(4) infinite}"
+        ".chew{animation:chew .6s steps(2) infinite}"
+        ".d1{animation:drift 90s linear infinite}"
+        ".d2{animation:drift 140s linear infinite}"
     )
-    b = card(8, 8, W - 24, H - 24, PAPER)
-    # grass strip
-    for i in range(0, W - 30, 12):
-        hgt = 8 if (i // 12) % 3 else 12
-        b += f'<rect x="{14 + i}" y="{H - 22 - hgt}" width="8" height="{hgt}" fill="{SAGE}"/>'
-    # cow
-    colors = {"#": INK, "w": PAPER, "p": ROSE}
+    X, Y, CW, CH = 8, 8, W - 24, H - 24
+    b = f'<rect x="{X + 5}" y="{Y + 5}" width="{CW}" height="{CH}" rx="14" fill="{INK}"/>'
+    b += f'<defs><clipPath id="scene"><rect x="{X}" y="{Y}" width="{CW}" height="{CH}" rx="14"/></clipPath></defs>'
+    b += f'<g clip-path="url(#scene)">'
+    b += f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" fill="#F3EADA"/>'
+    # sun
+    b += icon("sun", 860, 40, 7, ink=BUTTER, override={"#": BUTTER})
+    # drifting clouds (two copies each so the loop is seamless)
+    cloud = {"#": "#FFFFFF"}
+    for cls, y, xs, px in (("d1", 50, (250, 700), 5), ("d2", 96, (520, 960), 4)):
+        b += f'<g class="{cls}">'
+        for off in (0, 1100):
+            for x in xs:
+                b += icon("cloud", x + off, y, px, override=cloud)
+        b += "</g>"
+    # stepped hills: far, then near
+    ground = 262
+    far = [(0, 236), (120, 226), (240, 218), (330, 224), (430, 232), (560, 222), (690, 212), (800, 220), (900, 230)]
+    for i, (x0, top) in enumerate(far):
+        x1 = far[i + 1][0] if i + 1 < len(far) else W
+        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="#DCE3CF"/>'
+    near = [(0, 250), (200, 244), (380, 250), (620, 246), (820, 252)]
+    for i, (x0, top) in enumerate(near):
+        x1 = near[i + 1][0] if i + 1 < len(near) else W
+        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="#C8D3B8"/>'
+    b += f'<rect x="0" y="{ground}" width="{W}" height="{H - ground}" fill="{SAGE}"/>'
+    b += f'<rect x="0" y="{ground}" width="{W}" height="3" fill="{SAGE_D}"/>'
+    # grass tufts
+    for i in range(24, W - 20, 46):
+        jit = (i * 7) % 17
+        b += f'<rect x="{i + jit}" y="{ground + 14 + jit % 9}" width="4" height="4" fill="{SAGE_D}"/>'
+        b += f'<rect x="{i + jit + 6}" y="{ground + 10 + jit % 9}" width="4" height="8" fill="{SAGE_D}"/>'
+    # fence on the right
+    for i, x in enumerate(range(700, 960, 26)):
+        b += f'<rect x="{x}" y="{ground - 30}" width="6" height="34" fill="{MUTED}"/>'
+    b += f'<rect x="696" y="{ground - 22}" width="270" height="5" fill="{MUTED}"/>'
+    b += f'<rect x="696" y="{ground - 10}" width="270" height="5" fill="{MUTED}"/>'
+    # cow standing on the ground
+    colors = {"#": INK, "w": "#FFFFFF", "p": ROSE}
+    px = 7
+    top = ground - (len(COW) + len(COW_BODY)) * px + 2
     b += '<g class="bob">'
-    b += f'<g class="chew">{sprite(COW, 60, 88, 7, colors)}</g>'
-    b += sprite(COW_BODY, 60 + 7 * 7, 88 + 7 * 9, 7, colors)
+    b += f'<g class="chew">{sprite(COW, 64, top, px, colors)}</g>'
+    b += sprite(COW_BODY, 64 + 7 * px, top + 9 * px, px, colors)
     b += "</g>"
     # speech bubble
-    b += f'<rect x="40" y="30" width="210" height="44" rx="10" fill="#FFFFFF" stroke="{INK}" stroke-width="2"/>'
-    b += f'<path d="M90 74 L98 86 L106 74" fill="#FFFFFF" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
-    b += f'<rect x="91" y="71" width="14" height="4" fill="#FFFFFF"/>'
-    b += t(145, 50, "moo. it works on", 13, 600, anchor="middle")
-    b += t(145, 66, "my machine.", 13, 600, anchor="middle")
+    bx, by = 44, top - 62
+    b += f'<rect x="{bx}" y="{by}" width="214" height="46" rx="10" fill="#FFFFFF" stroke="{INK}" stroke-width="2"/>'
+    b += f'<path d="M{bx + 54} {by + 46} L{bx + 62} {by + 58} L{bx + 70} {by + 46}" fill="#FFFFFF" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
+    b += f'<rect x="{bx + 55}" y="{by + 43}" width="14" height="4" fill="#FFFFFF"/>'
+    b += t(bx + 107, by + 20, "moo. it works on", 13, 700, anchor="middle")
+    b += t(bx + 107, by + 36, "my machine.", 13, 700, anchor="middle")
+    b += "</g>"
+    b += f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" rx="14" fill="none" stroke="{INK}" stroke-width="2.5"/>'
 
     # title block
-    c, w = chip(330, 46, "PLAYER 1", BUTTER, 12)
+    tx = 340
+    c, w = chip(tx, 44, "PLAYER 1", BUTTER, 12)
     b += c
-    c2, _ = chip(330 + w + 10, 46, "ONLINE", SAGE, 12)
+    c2, w2 = chip(tx + w + 10, 44, "ONLINE", SAGE, 12)
     b += c2
-    b += t(330, 120, "MUZAMMIL HAIDER", 46, 800)
-    b += t(330, 156, "class: AI engineer · subclass: python goblin", 16, 500, MUTED)
-    b += t(330, 182, "region: Islamabad, PK · server: localhost:8000", 16, 500, MUTED)
-    b += t(330, 236, "▶ PRESS START", 18, 800, extra='class="blink"')
-    b += t(W - 40, 236, "difficulty: prod", 13, 600, MUTED, "end")
+    b += t(tx, 118, "MUZAMMIL HAIDER", 48, 800, extra='letter-spacing="1"')
+    b += t(tx + 2, 152, "class   AI engineer", 15, 600, MUTED, extra='xml:space="preserve"')
+    b += t(tx + 2, 176, "sub     python goblin", 15, 600, MUTED, extra='xml:space="preserve"')
+    b += t(tx + 2, 200, "region  Islamabad, PK", 15, 600, MUTED, extra='xml:space="preserve"')
+    b += f'<g class="blink">{icon("play", tx + 340, 186, 3)}'
+    b += t(tx + 360, 206, "PRESS START", 17, 800, extra='letter-spacing="2"') + "</g>"
     return svg(W, H, b, style)
 
 
@@ -335,30 +591,32 @@ def build_stats(s: dict) -> str:
 def build_quest(q: dict, status: str) -> str:
     W, H = 480, 168
     fill = {"ACTIVE": BUTTER, "DONE": SAGE, "SIDE": LILAC}[status]
-    label = {"ACTIVE": "IN PROGRESS", "DONE": "COMPLETED ✓", "SIDE": "SIDE QUEST"}[status]
+    label = {"ACTIVE": "IN PROGRESS", "DONE": "COMPLETED", "SIDE": "SIDE QUEST"}[status]
     style = (
-        "@keyframes load{0%{width:0}100%{width:150px}}"
-        ".load{animation:load 3s steps(10) infinite}"
+        "@keyframes load{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}"
+        ".load{transform-box:fill-box;transform-origin:left;animation:load 3s steps(10) infinite}"
     )
     b = card(4, 4, W - 14, H - 14, PAPER, r=10, shadow=4)
     c, _ = chip(20, 18, label, fill, 11)
     b += c
-    stars = "★" * q["diff"] + "☆" * (5 - q["diff"])
-    b += t(W - 30, 33, stars, 14, 700, INK, "end")
+    st, sw = pixel_stars(0, 0, q["diff"])
+    b += f'<g transform="translate({W - 28 - sw},16)">{st}</g>'
+    b += t(W - 30 - sw - 6, 33, "difficulty", 10, 700, MUTED, "end")
     b += t(20, 72, q["title"], 20, 800)
     for i, line in enumerate(wrap(q["desc"], 50)[:2]):
         b += t(20, 96 + i * 18, line, 13, 500, MUTED)
     b += t(20, 146, f"loot: {q['loot']}", 12, 700, INK)
     if status == "ACTIVE":
         b += f'<rect x="{W - 186}" y="134" width="156" height="14" rx="3" fill="{PAPER_2}" stroke="{INK}" stroke-width="1.5"/>'
-        b += f'<rect class="load" x="{W - 183}" y="137" width="0" height="8" fill="{BUTTER}"/>'
+        b += f'<rect class="load" x="{W - 183}" y="137" width="150" height="8" fill="{BUTTER}"/>'
     return svg(W, H, b, style)
 
 
 def build_locked_quest() -> str:
     W, H = 480, 168
     b = card(4, 4, W - 14, H - 14, PAPER_2, r=10, shadow=0, dashed=True)
-    b += t(W / 2 - 5, 66, "🔒", 28, 400, anchor="middle")
+    lw, lh = icon_size("lock", 4)
+    b += icon("lock", W / 2 - 5 - lw / 2, 34, 4, override={"y": FAINT, "#": MUTED})
     b += t(W / 2 - 5, 104, "??? NEXT QUEST", 18, 800, MUTED, "middle")
     b += t(W / 2 - 5, 128, "got an idea? open an issue, I might grind it", 12, 500, MUTED, "middle")
     return svg(W, H, b)
@@ -405,7 +663,7 @@ def build_achievements() -> str:
             cx, cy = x + 36, y + 44
             b += f'<path d="M{cx - 10} {cy - 30} L{cx - 4} {cy - 12} L{cx + 4} {cy - 12} L{cx + 10} {cy - 30} Z" fill="{ROSE}" stroke="{INK}" stroke-width="1.8"/>'
             b += f'<circle cx="{cx}" cy="{cy}" r="17" fill="{BUTTER}" stroke="{INK}" stroke-width="2"/>'
-            b += t(cx, cy + 6, "★", 17, 700, INK, "middle")
+            b += icon("star", cx - 10.5, cy - 10.5, 3, c="#FFFFFF")
             b += t(x + 66, y + 42, title, 14, 800)
             for j, line in enumerate(wrap(sub, 20)[:3]):
                 b += t(x + 66, y + 62 + j * 16, line, 11, 500, MUTED)
@@ -425,7 +683,8 @@ def build_footer() -> str:
     W, H = 1000, 150
     style = "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.blink{animation:blink 1s steps(1) infinite}"
     b = card(8, 8, W - 24, H - 24, INK, shadow=0)
-    b += t(W / 2 - 8, 62, "GAME SAVED ✓", 24, 800, PAPER, "middle")
+    b += t(W / 2 - 22, 62, "GAME SAVED", 24, 800, PAPER, "middle", extra='letter-spacing="3"')
+    b += icon("check", W / 2 + 80, 42, 3, ink=SAGE)
     b += t(W / 2 - 8, 96, "thanks for playing. continue?  [Y] / N", 15, 600, FAINT, "middle")
     b += f'<rect class="blink" x="{W / 2 + 168}" y="82" width="10" height="18" fill="{BUTTER}"/>'
     return svg(W, H, b, style)
@@ -444,6 +703,13 @@ def main() -> None:
         "achievements.svg": build_achievements(),
         "footer.svg": build_footer(),
         "quest-locked.svg": build_locked_quest(),
+        "dialog.svg": build_dialog(),
+        "banner-quests.svg": build_banner("QUEST LOG", "every card is a repo. click one to enter.", "scroll", BUTTER),
+        "banner-inventory.svg": build_banner("INVENTORY", "the stack I carry into every fight", "pack", ROSE),
+        "banner-achievements.svg": build_banner("ACHIEVEMENTS", "some earned, some still pending", "trophy", SKY),
+        "banner-snake.svg": build_banner("THE SNAKE", "he eats one commit at a time", "snake", SAGE),
+        "banner-path.svg": build_banner("CHOOSE YOUR PATH", "four doors. pick wisely.", "door", LILAC),
+        "doors.svg": build_doors(),
     }
     for status, quests in (("ACTIVE", ACTIVE_QUESTS), ("DONE", MAIN_QUESTS), ("SIDE", SIDE_QUESTS)):
         for q in quests:

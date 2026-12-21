@@ -11,15 +11,15 @@
   <img src="https://img.shields.io/badge/chai-required-B3C9D1?style=flat-square&labelColor=2F2E2B" alt="chai: required" />
 </p>
 
-> **🗨️ NPC:** *"Ah, a traveler. This is Muzammil. He builds AI agents, RAG systems and the backends that keep them from falling over. He codes for the love of the game, so we gave him an XP bar. It's real, by the way. It refreshes every night."*
+<p align="center"><img src="./assets/game/dialog.svg" width="100%" alt="Old farmer: Ah, a traveler. This is Muzammil. He builds AI agents, RAG systems and the backends that keep them from falling over." /></p>
 
 <p align="center">
   <img src="./assets/game/stats.svg" width="100%" alt="Character sheet with level, XP, quests, stars, followers and joke attributes" />
 </p>
 
-## 📜 Quest log
+<p align="center"><img src="./assets/game/banner-quests.svg" width="100%" alt="Quest log" /></p>
 
-**Active quests** · currently grinding these
+<b>Active quests</b> &nbsp;·&nbsp; currently grinding these
 
 <table>
 <tr>
@@ -32,7 +32,7 @@
 </tr>
 </table>
 
-**Main quests** · completed, loot claimed
+<b>Main quests</b> &nbsp;·&nbsp; completed, loot claimed
 
 <table>
 <tr>
@@ -50,7 +50,7 @@
 </table>
 
 <details>
-<summary><b>🗝️ Side quests</b> · click to unlock the OSINT dungeon</summary>
+<summary><b>SIDE QUESTS</b> &nbsp;·&nbsp; click to unlock the OSINT dungeon</summary>
 <br>
 
 <table>
@@ -66,19 +66,19 @@
 
 </details>
 
-## 🎒 Inventory
+<p align="center"><img src="./assets/game/banner-inventory.svg" width="100%" alt="Inventory" /></p>
 
 <p align="center">
   <img src="./assets/game/inventory.svg" width="100%" alt="Inventory: Python, LangGraph, LangChain, FastAPI, PyTorch, TypeScript, Kotlin, Docker and more, plus some cursed items" />
 </p>
 
-## 🏆 Achievements
+<p align="center"><img src="./assets/game/banner-achievements.svg" width="100%" alt="Achievements" /></p>
 
 <p align="center">
   <img src="./assets/game/achievements.svg" width="100%" alt="Achievements: 6 unlocked, Touch Grass and Centered a div still locked" />
 </p>
 
-## 🐍 The snake is eating my commits
+<p align="center"><img src="./assets/game/banner-snake.svg" width="100%" alt="The snake" /></p>
 
 <p align="center">
   <picture>
@@ -88,10 +88,12 @@
 </p>
 <p align="center"><sub>every green square is a meal. please commit more, he's hungry.</sub></p>
 
-## 🎲 Choose your path
+<p align="center"><img src="./assets/game/banner-path.svg" width="100%" alt="Choose your path" /></p>
+
+<p align="center"><img src="./assets/game/doors.svg" width="100%" alt="Four pixel doors: recruit me, report a bug, buy me a chai, do not open" /></p>
 
 <details>
-<summary><b>🚪 Door 1:</b> recruit me to your party</summary>
+<summary><b>DOOR 1</b> &nbsp;·&nbsp; recruit me to your party</summary>
 <br>
 
 Good choice. I'm available for AI, agents, RAG and backend work.
@@ -102,7 +104,7 @@ Good choice. I'm available for AI, agents, RAG and backend work.
 </details>
 
 <details>
-<summary><b>🐛 Door 2:</b> report a bug</summary>
+<summary><b>DOOR 2</b> &nbsp;·&nbsp; report a bug</summary>
 <br>
 
 That's not a bug, that's a feature. But fine, <a href="https://github.com/Haideransari444/Haideransari444/issues/new">file it here</a> and I'll pretend to be surprised.
@@ -110,7 +112,7 @@ That's not a bug, that's a feature. But fine, <a href="https://github.com/Haider
 </details>
 
 <details>
-<summary><b>🍵 Door 3:</b> buy me a chai</summary>
+<summary><b>DOOR 3</b> &nbsp;·&nbsp; buy me a chai</summary>
 <br>
 
 MANA restored to 100%. You can't actually do this yet, but the thought counts. **+10 friendship.**
@@ -118,7 +120,7 @@ MANA restored to 100%. You can't actually do this yet, but the thought counts. *
 </details>
 
 <details>
-<summary><b>💀 Door 4:</b> do not open</summary>
+<summary><b>DOOR 4</b> &nbsp;·&nbsp; do not open</summary>
 <br>
 
 You lost the game.
