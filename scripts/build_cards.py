@@ -53,11 +53,11 @@ FONT = "ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Cour
 ACTIVE_QUESTS = [
     dict(repo="Voicee", title="CallFlow (Voicee)", desc="AI outbound calling agent: qualifies leads, hands off to humans",
          loot="Python · Asterisk · React · Docker", diff=5),
-    dict(repo="ORBIT", title="ORBIT", desc="Matrix chat client for Android + desktop with voice, video, screen share",
+    dict(repo="ORBIT", private=True, title="ORBIT", desc="Matrix chat client for Android + desktop with voice, video, screen share",
          loot="Kotlin · Compose MP · WebRTC", diff=5),
     dict(repo="Education-", title="AI Core", desc="Open-source playground that explains AI visually, one visualizer at a time",
          loot="React · TypeScript · Vite", diff=4),
-    dict(repo="JEPA-EC", title="JEPA-EC", desc="Reading the JEPA papers until the architecture finally makes sense",
+    dict(repo="JEPA-EC-", title="JEPA-EC", desc="Reading the JEPA papers until the architecture finally makes sense",
          loot="Python · PyTorch · patience", diff=5),
 ]
 
@@ -75,13 +75,13 @@ MAIN_QUESTS = [
 ]
 
 SIDE_QUESTS = [
-    dict(repo="OSINT-PIC", title="POICC", desc="OSINT pipeline: collect, enrich, summarize and report live updates",
+    dict(repo="OSINT-PIC", private=True, title="POICC", desc="OSINT pipeline: collect, enrich, summarize and report live updates",
          loot="FastAPI · SQLAlchemy · LLMs", diff=5),
-    dict(repo="TIKTOK-DATA", title="GHOST TikTok Suite", desc="Desktop toolkit for TikTok profile, video and comment analysis",
+    dict(repo="TIKTOK-DATA", private=True, title="GHOST TikTok Suite", desc="Desktop toolkit for TikTok profile, video and comment analysis",
          loot="PySide6 · Selenium", diff=4),
-    dict(repo="Instagram-scraper", title="Instagram Crawler", desc="GUI crawler for profiles, posts and comments, batch mode included",
+    dict(repo="Instagram-scraper", private=True, title="Instagram Crawler", desc="GUI crawler for profiles, posts and comments, batch mode included",
          loot="Playwright · CustomTkinter", diff=3),
-    dict(repo="TIKTOK-OSINT", title="TikTok OSINT", desc="Scripts for public TikTok data collection and digging",
+    dict(repo="TIKTOK-OSINT", private=True, title="TikTok OSINT", desc="Scripts for public TikTok data collection and digging",
          loot="Python · JavaScript", diff=3),
 ]
 
@@ -791,8 +791,11 @@ def build_quest(q: dict, status: str) -> str:
         ".load{transform-box:fill-box;transform-origin:left;animation:load 3s steps(10) infinite}"
     )
     b = card(4, 4, W - 14, H - 14, PAPER, r=10, shadow=4)
-    c, _ = chip(20, 18, label, fill, 11)
+    c, cw = chip(20, 18, label, fill, 11)
     b += c
+    if q.get("private"):
+        pc, pw = chip(20 + cw + 8, 18, "PRIVATE", PAPER_2, 11)
+        b += pc + icon("lock", 20 + cw + 8 + pw + 6, 18, 2.5, override={"y": FAINT, "#": MUTED})
     st, sw = pixel_stars(0, 0, q["diff"])
     b += f'<g transform="translate({W - 28 - sw},16)">{st}</g>'
     b += t(W - 30 - sw - 6, 33, "difficulty", 10, 700, MUTED, "end")

@@ -28,11 +28,11 @@
 <table>
 <tr>
 <td width="50%"><a href="https://github.com/Haideransari444/Voicee"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-voicee-dark.svg" /><img src="./assets/game/quest-voicee.svg" width="100%" alt="CallFlow (Voicee): AI outbound calling agent" /></picture></a></td>
-<td width="50%"><a href="https://github.com/Haideransari444/ORBIT"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-orbit-dark.svg" /><img src="./assets/game/quest-orbit.svg" width="100%" alt="ORBIT: Matrix chat client" /></picture></a></td>
+<td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-orbit-dark.svg" /><img src="./assets/game/quest-orbit.svg" width="100%" alt="ORBIT: Matrix chat client (private repo)" /></picture></a></td>
 </tr>
 <tr>
 <td width="50%"><a href="https://github.com/Haideransari444/Education-"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-education-dark.svg" /><img src="./assets/game/quest-education.svg" width="100%" alt="AI Core: visual AI playground" /></picture></a></td>
-<td width="50%"><a href="https://github.com/Haideransari444/JEPA-EC"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-jepa-ec-dark.svg" /><img src="./assets/game/quest-jepa-ec.svg" width="100%" alt="JEPA-EC: understanding JEPA models" /></picture></a></td>
+<td width="50%"><a href="https://github.com/Haideransari444/JEPA-EC-"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-jepa-ec-dark.svg" /><img src="./assets/game/quest-jepa-ec.svg" width="100%" alt="JEPA-EC: understanding JEPA models" /></picture></a></td>
 </tr>
 </table>
 
@@ -57,14 +57,19 @@
 <summary><kbd>&nbsp;SIDE QUESTS&nbsp;</kbd>&nbsp; <code>click to unlock the OSINT dungeon</code></summary>
 <br>
 
+```txt
+> the OSINT dungeon is sealed. these repos are private.
+  you can look at the cards, but the doors stay locked.
+```
+
 <table>
 <tr>
-<td width="50%"><a href="https://github.com/Haideransari444/OSINT-PIC"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-osint-pic-dark.svg" /><img src="./assets/game/quest-osint-pic.svg" width="100%" alt="POICC: OSINT pipeline" /></picture></a></td>
-<td width="50%"><a href="https://github.com/Haideransari444/TIKTOK-DATA"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-tiktok-data-dark.svg" /><img src="./assets/game/quest-tiktok-data.svg" width="100%" alt="GHOST TikTok Suite" /></picture></a></td>
+<td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-osint-pic-dark.svg" /><img src="./assets/game/quest-osint-pic.svg" width="100%" alt="POICC: OSINT pipeline" /></picture></a></td>
+<td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-tiktok-data-dark.svg" /><img src="./assets/game/quest-tiktok-data.svg" width="100%" alt="GHOST TikTok Suite" /></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://github.com/Haideransari444/Instagram-scraper"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-instagram-scraper-dark.svg" /><img src="./assets/game/quest-instagram-scraper.svg" width="100%" alt="Instagram Crawler" /></picture></a></td>
-<td width="50%"><a href="https://github.com/Haideransari444/TIKTOK-OSINT"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-tiktok-osint-dark.svg" /><img src="./assets/game/quest-tiktok-osint.svg" width="100%" alt="TikTok OSINT" /></picture></a></td>
+<td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-instagram-scraper-dark.svg" /><img src="./assets/game/quest-instagram-scraper.svg" width="100%" alt="Instagram Crawler" /></picture></a></td>
+<td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-tiktok-osint-dark.svg" /><img src="./assets/game/quest-tiktok-osint.svg" width="100%" alt="TikTok OSINT" /></picture></a></td>
 </tr>
 </table>
 
