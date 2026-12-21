@@ -23,17 +23,22 @@ OUT = Path(__file__).resolve().parent.parent / "assets" / "game"
 
 # ---------------------------------------------------------------- palette
 # Soft, flat, no gradients. Think pastel notebook + old handheld console.
-PAPER = "#F6F0E4"
-PAPER_2 = "#EDE5D5"
-INK = "#2F2E2B"
-MUTED = "#7D776C"
-FAINT = "#C9BFAC"
-SAGE = "#B5C4A1"
-SAGE_D = "#8FA27A"
-ROSE = "#E3B7AE"
-BUTTER = "#EEDC9E"
-SKY = "#B3C9D1"
-LILAC = "#C9BFD8"
+LIGHT = dict(
+    PAPER="#F6F0E4", PAPER_2="#EDE5D5", INK="#2F2E2B", MUTED="#7D776C", FAINT="#C9BFAC",
+    SAGE="#B5C4A1", SAGE_D="#8FA27A", ROSE="#E3B7AE", BUTTER="#EEDC9E", SKY="#B3C9D1", LILAC="#C9BFD8",
+    SHADOW="#2F2E2B", WHITE="#FFFFFF", BUBBLE="#FFFFFF",
+    SKYBG="#F3EADA", HILL_FAR="#DCE3CF", HILL_NEAR="#C8D3B8", CLOUD="#FFFFFF", NIGHT=False,
+)
+# Dark mode is the same world at night: dim, warm, still no harsh colours.
+DARK = dict(
+    PAPER="#262723", PAPER_2="#30322C", INK="#E6DFD0", MUTED="#A09A8C", FAINT="#4E5148",
+    SAGE="#66775A", SAGE_D="#8EA07C", ROSE="#8E625C", BUTTER="#8F7F4E", SKY="#55707A", LILAC="#6E6482",
+    SHADOW="#121310", WHITE="#E6DFD0", BUBBLE="#33352F",
+    SKYBG="#1E2228", HILL_FAR="#2B3329", HILL_NEAR="#34402F", CLOUD="#2E333A", NIGHT=True,
+)
+COWINK = "#2F2E2B"
+COWWHITE = "#F4F0E8"
+globals().update(LIGHT)
 
 FONT = "ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace"
 
@@ -118,7 +123,8 @@ def gql(query: str, token: str) -> dict:
 
 
 def fetch_stats(token: str | None) -> dict:
-    fallback = dict(xp=256, repos=31, stars=7, followers=5, joined="2023-03-18", this_year=256)
+    fallback = dict(xp=256, repos=31, stars=7, followers=5, joined="2023-03-18", this_year=256,
+                    calendar=[[((c * 7 + r) * 37) % 5 if (c * r) % 3 else 0 for r in range(7)] for c in range(53)])
     if not token:
         return fallback
     base = gql(
@@ -136,6 +142,18 @@ def fetch_stats(token: str | None) -> dict:
             f"{{contributionCalendar{{totalContributions}}}}"
         )
     years = gql(f'{{user(login:"{USER}"){{ {" ".join(parts)} }}}}', token)["user"]
+    weeks = gql(
+        f'{{user(login:"{USER}"){{contributionsCollection{{contributionCalendar{{'
+        f'weeks{{contributionDays{{contributionLevel weekday}}}}}}}}}}}}',
+        token,
+    )["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    lv = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+    calendar = []
+    for w in weeks:
+        col = [None] * 7
+        for d in w["contributionDays"]:
+            col[d["weekday"]] = lv[d["contributionLevel"]]
+        calendar.append(col)
     per_year = {int(k[1:]): v["contributionCalendar"]["totalContributions"] for k, v in years.items()}
     return dict(
         xp=sum(per_year.values()),
@@ -144,6 +162,7 @@ def fetch_stats(token: str | None) -> dict:
         stars=sum(n["stargazerCount"] for n in base["repositories"]["nodes"]),
         followers=base["followers"]["totalCount"],
         joined=joined,
+        calendar=calendar,
     )
 
 
@@ -155,16 +174,18 @@ def level_for(xp: int) -> tuple[int, int, int]:
 
 
 # ---------------------------------------------------------------- svg helpers
-def t(x, y, s, size=14, weight=400, fill=INK, anchor="start", extra=""):
+def t(x, y, s, size=14, weight=400, fill=None, anchor="start", extra=""):
+    fill = fill or INK
     return (f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}" {extra}>{escape(str(s))}</text>')
 
 
-def card(x, y, w, h, fill=PAPER, r=12, shadow=5, stroke=2.5, dashed=False):
+def card(x, y, w, h, fill=None, r=12, shadow=5, stroke=2.5, dashed=False):
+    fill = fill or PAPER
     dash = ' stroke-dasharray="6 5"' if dashed else ""
     out = ""
     if shadow:
-        out += f'<rect x="{x + shadow}" y="{y + shadow}" width="{w}" height="{h}" rx="{r}" fill="{INK}"/>'
+        out += f'<rect x="{x + shadow}" y="{y + shadow}" width="{w}" height="{h}" rx="{r}" fill="{SHADOW}"/>'
     out += (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" '
             f'stroke="{INK}" stroke-width="{stroke}"{dash}/>')
     return out
@@ -176,7 +197,8 @@ def chip(x, y, label, fill, size=11):
             + t(x + 8, y + size + 3, label, size, 700)), w
 
 
-def blocks(x, y, n_filled, n_total, w=14, h=14, gap=3, fill=SAGE_D, empty=PAPER_2):
+def blocks(x, y, n_filled, n_total, w=14, h=14, gap=3, fill=None, empty=None):
+    fill, empty = fill or SAGE_D, empty or PAPER_2
     out = ""
     for i in range(n_total):
         c = fill if i < n_filled else empty
@@ -359,9 +381,10 @@ ICONS = {
 }
 
 
-def icon(name, x, y, px, c=BUTTER, ink=INK, override=None):
+def icon(name, x, y, px, c=None, ink=None, override=None):
+    c, ink = c or BUTTER, ink or INK
     colors = {"#": ink, "y": BUTTER, "r": ROSE, "g": SAGE, "G": SAGE_D, "b": SKY,
-              "l": LILAC, "w": "#FFFFFF", "p": PAPER_2, "m": MUTED, "c": c}
+              "l": LILAC, "w": WHITE, "p": PAPER_2, "m": MUTED, "c": c}
     if override:
         colors.update(override)
     return sprite(ICONS[name], x, y, px, colors)
@@ -382,7 +405,7 @@ def pixel_stars(x, y, n, total=5, px=3):
 # ---------------------------------------------------------------- banners
 def build_banner(title: str, sub: str, ico: str, tile: str) -> str:
     W, H = 1000, 84
-    b = f'<rect x="8" y="12" width="60" height="60" rx="10" fill="{INK}"/>'
+    b = f'<rect x="8" y="12" width="60" height="60" rx="10" fill="{SHADOW}"/>'
     b += f'<rect x="4" y="8" width="60" height="60" rx="10" fill="{tile}" stroke="{INK}" stroke-width="2.5"/>'
     iw, ih = icon_size(ico, 4)
     b += icon(ico, 4 + (60 - iw) / 2, 8 + (60 - ih) / 2, 4)
@@ -461,16 +484,24 @@ def build_header() -> str:
         ".chew{animation:chew .6s steps(2) infinite}"
         ".d1{animation:drift 90s linear infinite}"
         ".d2{animation:drift 140s linear infinite}"
+        "@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}"
+        ".tw0{animation:tw 3s steps(3) infinite}.tw1{animation:tw 4s steps(3) 1s infinite}.tw2{animation:tw 5s steps(3) 2s infinite}"
     )
     X, Y, CW, CH = 8, 8, W - 24, H - 24
-    b = f'<rect x="{X + 5}" y="{Y + 5}" width="{CW}" height="{CH}" rx="14" fill="{INK}"/>'
+    b = f'<rect x="{X + 5}" y="{Y + 5}" width="{CW}" height="{CH}" rx="14" fill="{SHADOW}"/>'
     b += f'<defs><clipPath id="scene"><rect x="{X}" y="{Y}" width="{CW}" height="{CH}" rx="14"/></clipPath></defs>'
     b += f'<g clip-path="url(#scene)">'
-    b += f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" fill="#F3EADA"/>'
+    b += f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" fill="{SKYBG}"/>'
     # sun
-    b += icon("sun", 860, 40, 7, ink=BUTTER, override={"#": BUTTER})
+    if NIGHT:
+        b += icon("sun", 860, 40, 7, override={"#": "#D9D2C0"})
+        b += f'<rect x="874" y="54" width="14" height="14" fill="#BFB8A6"/><rect x="896" y="76" width="7" height="7" fill="#BFB8A6"/>'
+        for i, (sx, sy) in enumerate([(120, 40), (300, 70), (470, 34), (610, 90), (720, 48), (950, 120), (40, 120), (800, 150), (560, 150)]):
+            b += f'<rect class="tw{i % 3}" x="{sx}" y="{sy}" width="4" height="4" fill="#CFC8B6"/>'
+    else:
+        b += icon("sun", 860, 40, 7, override={"#": BUTTER})
     # drifting clouds (two copies each so the loop is seamless)
-    cloud = {"#": "#FFFFFF"}
+    cloud = {"#": CLOUD}
     for cls, y, xs, px in (("d1", 50, (250, 700), 5), ("d2", 96, (520, 960), 4)):
         b += f'<g class="{cls}">'
         for off in (0, 1100):
@@ -482,11 +513,11 @@ def build_header() -> str:
     far = [(0, 236), (120, 226), (240, 218), (330, 224), (430, 232), (560, 222), (690, 212), (800, 220), (900, 230)]
     for i, (x0, top) in enumerate(far):
         x1 = far[i + 1][0] if i + 1 < len(far) else W
-        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="#DCE3CF"/>'
+        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="{HILL_FAR}"/>'
     near = [(0, 250), (200, 244), (380, 250), (620, 246), (820, 252)]
     for i, (x0, top) in enumerate(near):
         x1 = near[i + 1][0] if i + 1 < len(near) else W
-        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="#C8D3B8"/>'
+        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="{HILL_NEAR}"/>'
     b += f'<rect x="0" y="{ground}" width="{W}" height="{H - ground}" fill="{SAGE}"/>'
     b += f'<rect x="0" y="{ground}" width="{W}" height="3" fill="{SAGE_D}"/>'
     # grass tufts
@@ -500,7 +531,7 @@ def build_header() -> str:
     b += f'<rect x="696" y="{ground - 22}" width="270" height="5" fill="{MUTED}"/>'
     b += f'<rect x="696" y="{ground - 10}" width="270" height="5" fill="{MUTED}"/>'
     # cow standing on the ground
-    colors = {"#": INK, "w": "#FFFFFF", "p": ROSE}
+    colors = {"#": COWINK, "w": COWWHITE, "p": "#E3B7AE"}
     px = 7
     top = ground - (len(COW) + len(COW_BODY)) * px + 2
     b += '<g class="bob">'
@@ -509,9 +540,9 @@ def build_header() -> str:
     b += "</g>"
     # speech bubble
     bx, by = 44, top - 62
-    b += f'<rect x="{bx}" y="{by}" width="214" height="46" rx="10" fill="#FFFFFF" stroke="{INK}" stroke-width="2"/>'
-    b += f'<path d="M{bx + 54} {by + 46} L{bx + 62} {by + 58} L{bx + 70} {by + 46}" fill="#FFFFFF" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
-    b += f'<rect x="{bx + 55}" y="{by + 43}" width="14" height="4" fill="#FFFFFF"/>'
+    b += f'<rect x="{bx}" y="{by}" width="214" height="46" rx="10" fill="{BUBBLE}" stroke="{INK}" stroke-width="2"/>'
+    b += f'<path d="M{bx + 54} {by + 46} L{bx + 62} {by + 58} L{bx + 70} {by + 46}" fill="{BUBBLE}" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
+    b += f'<rect x="{bx + 55}" y="{by + 43}" width="14" height="4" fill="{BUBBLE}"/>'
     b += t(bx + 107, by + 20, "moo. it works on", 13, 700, anchor="middle")
     b += t(bx + 107, by + 36, "my machine.", 13, 700, anchor="middle")
     b += "</g>"
@@ -663,7 +694,7 @@ def build_achievements() -> str:
             cx, cy = x + 36, y + 44
             b += f'<path d="M{cx - 10} {cy - 30} L{cx - 4} {cy - 12} L{cx + 4} {cy - 12} L{cx + 10} {cy - 30} Z" fill="{ROSE}" stroke="{INK}" stroke-width="1.8"/>'
             b += f'<circle cx="{cx}" cy="{cy}" r="17" fill="{BUTTER}" stroke="{INK}" stroke-width="2"/>'
-            b += icon("star", cx - 10.5, cy - 10.5, 3, c="#FFFFFF")
+            b += icon("star", cx - 10.5, cy - 10.5, 3, c=WHITE)
             b += t(x + 66, y + 42, title, 14, 800)
             for j, line in enumerate(wrap(sub, 20)[:3]):
                 b += t(x + 66, y + 62 + j * 16, line, 11, 500, MUTED)
@@ -679,6 +710,59 @@ def build_achievements() -> str:
     return svg(W, H, b)
 
 
+def build_snake(calendar) -> str:
+    cols, pitch, cell = len(calendar), 18, 14
+    W = 1000
+    x0 = (W - cols * pitch) / 2 + (pitch - cell) / 2
+    y0 = 34
+    H = y0 + 7 * pitch + 28
+    D, MOVE = 42.0, 0.92
+    if NIGHT:
+        levels = [PAPER_2, "#3A4434", "#526446", "#788B66", "#A3B590"]
+        head, body = "#D9C98F", "#BFB07C"
+    else:
+        levels = [PAPER_2, "#D6DEC8", SAGE, SAGE_D, "#6B7F5A"]
+        head, body = INK, "#4A4844"
+    order = []
+    for c in range(cols):
+        rows = range(7) if c % 2 == 0 else range(6, -1, -1)
+        order += [(c, r) for r in rows]
+    n = len(order)
+    centre = lambda c, r: (x0 + c * pitch + cell / 2, y0 + r * pitch + cell / 2)
+    path = "M" + " L".join(f"{centre(c, r)[0]:.1f} {centre(c, r)[1]:.1f}" for c, r in order)
+
+    style, b = "", card(8, 8, W - 24, H - 24, PAPER, shadow=5)
+    for i, (c, r) in enumerate(order):
+        lvl = calendar[c][r]
+        if lvl is None:
+            continue
+        x, y = x0 + c * pitch, y0 + r * pitch
+        col = levels[lvl]
+        cls = ""
+        if lvl > 0:
+            p = MOVE * 100 * i / (n - 1)
+            style += (f"@keyframes k{i}{{0%,{p:.2f}%{{fill:{col}}}{p + 0.05:.2f}%,99.6%{{fill:{levels[0]}}}100%{{fill:{col}}}}}"
+                      f".k{i}{{animation:k{i} {D}s linear infinite}}")
+            cls = f' class="k{i}"'
+        b += f'<rect{cls} x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="3" fill="{col}"/>'
+    step = MOVE * D / (n - 1)
+    seg = 6
+    for k in range(seg - 1, -1, -1):
+        size = cell - (2 if k else 0) - k * 0.8
+        fill = head if k == 0 else body
+        op = 1 - k * 0.11
+        begin = k * step - D
+        b += (f'<rect x="{-size / 2:.1f}" y="{-size / 2:.1f}" width="{size:.1f}" height="{size:.1f}" rx="4" fill="{fill}" opacity="{op:.2f}">'
+              f'<animateMotion path="{path}" dur="{D}s" begin="{begin:.2f}s" repeatCount="indefinite" '
+              f'calcMode="linear" keyPoints="0;1;1" keyTimes="0;{MOVE};1"/></rect>')
+    b += t(x0, H - 26, "less", 10, 600, MUTED)
+    for i, col in enumerate(levels):
+        b += f'<rect x="{x0 + 32 + i * 14}" y="{H - 35}" width="10" height="10" rx="2" fill="{col}"/>'
+    b += t(x0 + 32 + 5 * 14 + 4, H - 26, "more", 10, 600, MUTED)
+    b += t(W - x0 - 4, H - 26, "the last 12 months, one snack at a time", 10, 600, MUTED, "end")
+    return svg(W, H, b, style)
+
+
 def build_footer() -> str:
     W, H = 1000, 150
     style = "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.blink{animation:blink 1s steps(1) infinite}"
@@ -691,32 +775,42 @@ def build_footer() -> str:
 
 
 # ---------------------------------------------------------------- main
-def main() -> None:
-    offline = "--offline" in sys.argv
-    token = None if offline else os.environ.get("GITHUB_TOKEN")
-    stats = fetch_stats(token)
-    OUT.mkdir(parents=True, exist_ok=True)
+def build_all(stats: dict) -> dict:
     files = {
         "header.svg": build_header(),
+        "dialog.svg": build_dialog(),
         "stats.svg": build_stats(stats),
         "inventory.svg": build_inventory(),
         "achievements.svg": build_achievements(),
         "footer.svg": build_footer(),
+        "snake.svg": build_snake(stats["calendar"]),
         "quest-locked.svg": build_locked_quest(),
-        "dialog.svg": build_dialog(),
+        "doors.svg": build_doors(),
         "banner-quests.svg": build_banner("QUEST LOG", "every card is a repo. click one to enter.", "scroll", BUTTER),
         "banner-inventory.svg": build_banner("INVENTORY", "the stack I carry into every fight", "pack", ROSE),
         "banner-achievements.svg": build_banner("ACHIEVEMENTS", "some earned, some still pending", "trophy", SKY),
         "banner-snake.svg": build_banner("THE SNAKE", "he eats one commit at a time", "snake", SAGE),
         "banner-path.svg": build_banner("CHOOSE YOUR PATH", "four doors. pick wisely.", "door", LILAC),
-        "doors.svg": build_doors(),
     }
     for status, quests in (("ACTIVE", ACTIVE_QUESTS), ("DONE", MAIN_QUESTS), ("SIDE", SIDE_QUESTS)):
         for q in quests:
             files[f"quest-{q['repo'].lower().strip('-')}.svg"] = build_quest(q, status)
-    for name, content in files.items():
-        (OUT / name).write_text(content, encoding="utf-8")
-    print(f"wrote {len(files)} cards · xp={stats['xp']} level={level_for(stats['xp'])[0]}")
+    return files
+
+
+def main() -> None:
+    offline = "--offline" in sys.argv
+    token = None if offline else os.environ.get("GITHUB_TOKEN")
+    stats = fetch_stats(token)
+    OUT.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for suffix, theme in (("", LIGHT), ("-dark", DARK)):
+        globals().update(theme)
+        for name, content in build_all(stats).items():
+            (OUT / name.replace(".svg", f"{suffix}.svg")).write_text(content, encoding="utf-8")
+            count += 1
+    globals().update(LIGHT)
+    print(f"wrote {count} cards (light + dark), xp={stats['xp']} level={level_for(stats['xp'])[0]}")
 
 
 if __name__ == "__main__":
