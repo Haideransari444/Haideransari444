@@ -19,7 +19,7 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-quests-dark.svg" /><img src="./assets/game/banner-quests.svg" width="100%" alt="Quest log" /></picture></p>
 
-<b>Active quests</b> &nbsp;·&nbsp; currently grinding these
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/label-active-dark.svg" /><img src="./assets/game/label-active.svg" width="100%" alt="Active quests" /></picture></p>
 
 <table>
 <tr>
@@ -32,7 +32,7 @@
 </tr>
 </table>
 
-<b>Main quests</b> &nbsp;·&nbsp; completed, loot claimed
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/label-main-dark.svg" /><img src="./assets/game/label-main.svg" width="100%" alt="Completed quests" /></picture></p>
 
 <table>
 <tr>
@@ -50,7 +50,7 @@
 </table>
 
 <details>
-<summary><b>SIDE QUESTS</b> &nbsp;·&nbsp; click to unlock the OSINT dungeon</summary>
+<summary><kbd>&nbsp;SIDE QUESTS&nbsp;</kbd>&nbsp; <code>click to unlock the OSINT dungeon</code></summary>
 <br>
 
 <table>
@@ -83,44 +83,76 @@
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/snake-dark.svg" /><img src="./assets/game/snake.svg" width="100%" alt="A snake eating my contribution graph" /></picture>
 </p>
-<p align="center"><sub>every green square is a meal. please commit more, he's hungry.</sub></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-path-dark.svg" /><img src="./assets/game/banner-path.svg" width="100%" alt="Choose your path" /></picture></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/doors-dark.svg" /><img src="./assets/game/doors.svg" width="100%" alt="Four pixel doors: recruit me, report a bug, buy me a chai, do not open" /></picture></p>
 
 <details>
-<summary><b>DOOR 1</b> &nbsp;·&nbsp; recruit me to your party</summary>
+<summary><kbd>&nbsp;DOOR 1&nbsp;</kbd>&nbsp; <code>recruit me to your party</code></summary>
 <br>
 
-Good choice. I'm available for AI, agents, RAG and backend work.
+```txt
+> the door creaks open...
+  good choice. I'm open to AI, agents, RAG and backend work.
+  send a raven or a LinkedIn invite below.
+```
 
-<a href="https://www.linkedin.com/in/muzamil-haider-89286329b"><img src="https://img.shields.io/badge/LinkedIn-send%20invite-B3C9D1?style=flat-square&logo=linkedin&logoColor=2F2E2B&labelColor=F6F0E4" alt="LinkedIn" /></a>
-<a href="mailto:muzamilhaider444@gmail.com"><img src="https://img.shields.io/badge/Email-send%20a%20raven-E3B7AE?style=flat-square&logo=gmail&logoColor=2F2E2B&labelColor=F6F0E4" alt="Email" /></a>
+<a href="https://www.linkedin.com/in/muzamil-haider-89286329b"><img src="https://img.shields.io/badge/LinkedIn-send%20an%20invite-B3C9D1?style=flat-square&labelColor=F6F0E4" alt="LinkedIn" /></a>&nbsp;<a href="mailto:muzamilhaider444@gmail.com"><img src="https://img.shields.io/badge/Email-send%20a%20raven-E3B7AE?style=flat-square&labelColor=F6F0E4" alt="Email" /></a>
 
 </details>
 
 <details>
-<summary><b>DOOR 2</b> &nbsp;·&nbsp; report a bug</summary>
+<summary><kbd>&nbsp;DOOR 2&nbsp;</kbd>&nbsp; <code>report a bug</code></summary>
 <br>
 
-That's not a bug, that's a feature. But fine, <a href="https://github.com/Haideransari444/Haideransari444/issues/new">file it here</a> and I'll pretend to be surprised.
+```txt
+> a small bug crawls out.
+  that's not a bug, that's a feature.
+  but fine, file it and I'll pretend to be surprised.
+```
+
+<a href="https://github.com/Haideransari444/Haideransari444/issues/new"><img src="https://img.shields.io/badge/file%20a%20bug-open%20issue-B5C4A1?style=flat-square&labelColor=F6F0E4" alt="File a bug" /></a>
 
 </details>
 
 <details>
-<summary><b>DOOR 3</b> &nbsp;·&nbsp; buy me a chai</summary>
+<summary><kbd>&nbsp;DOOR 3&nbsp;</kbd>&nbsp; <code>buy me a chai</code></summary>
 <br>
 
-MANA restored to 100%. You can't actually do this yet, but the thought counts. **+10 friendship.**
+```txt
+> you hand over a warm chai.
+  MANA restored to 100%.
+  you can't actually do this yet, but the thought counts.
+  +10 friendship
+```
 
 </details>
 
 <details>
-<summary><b>DOOR 4</b> &nbsp;·&nbsp; do not open</summary>
+<summary><kbd>&nbsp;DOOR 4&nbsp;</kbd>&nbsp; <code>do not open</code></summary>
 <br>
 
-You lost the game.
+```txt
+> ...
+  you lost the game.
+```
+
+</details>
+
+<br>
+
+<details>
+<summary><kbd>&nbsp;LIGHTS&nbsp;</kbd>&nbsp; <code>flip the day / night switch</code></summary>
+<br>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/header.svg" /><img src="./assets/game/header-dark.svg" width="100%" alt="The farm in the other light" /></picture></p>
+
+```txt
+> click.
+  the farm follows your GitHub theme (Settings > Appearance).
+  this switch just lets you peek at the other side.
+```
 
 </details>
 

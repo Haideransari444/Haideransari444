@@ -417,6 +417,16 @@ def build_banner(title: str, sub: str, ico: str, tile: str) -> str:
     return svg(W, H, b)
 
 
+def build_label(tag: str, text: str, color: str) -> str:
+    W, H = 1000, 46
+    c, w = chip(6, 10, tag, color, 12)
+    b = c + t(6 + w + 14, 27, text, 14, 600, MUTED)
+    x = 6 + w + 14 + len(text) * 14 * 0.6 + 16
+    b += (f'<line x1="{x:.0f}" y1="22" x2="{W - 6}" y2="22" stroke="{FAINT}" stroke-width="2" '
+          f'stroke-dasharray="2 6" stroke-linecap="round"/>')
+    return svg(W, H, b)
+
+
 def build_doors() -> str:
     W, H = 1000, 250
     doors = [("1", "recruit me", SKY), ("2", "report a bug", SAGE), ("3", "buy me a chai", BUTTER), ("4", "do not open", ROSE)]
@@ -759,7 +769,7 @@ def build_snake(calendar) -> str:
     for i, col in enumerate(levels):
         b += f'<rect x="{x0 + 32 + i * 14}" y="{H - 35}" width="10" height="10" rx="2" fill="{col}"/>'
     b += t(x0 + 32 + 5 * 14 + 4, H - 26, "more", 10, 600, MUTED)
-    b += t(W - x0 - 4, H - 26, "the last 12 months, one snack at a time", 10, 600, MUTED, "end")
+    b += t(W - x0 - 4, H - 26, "every green square is a meal. commit more, he’s hungry.", 11, 700, MUTED, "end")
     return svg(W, H, b, style)
 
 
@@ -786,6 +796,8 @@ def build_all(stats: dict) -> dict:
         "snake.svg": build_snake(stats["calendar"]),
         "quest-locked.svg": build_locked_quest(),
         "doors.svg": build_doors(),
+        "label-active.svg": build_label("ACTIVE", "currently grinding these", BUTTER),
+        "label-main.svg": build_label("COMPLETED", "loot claimed, bosses defeated", SAGE),
         "banner-quests.svg": build_banner("QUEST LOG", "every card is a repo. click one to enter.", "scroll", BUTTER),
         "banner-inventory.svg": build_banner("INVENTORY", "the stack I carry into every fight", "pack", ROSE),
         "banner-achievements.svg": build_banner("ACHIEVEMENTS", "some earned, some still pending", "trophy", SKY),
