@@ -15,7 +15,11 @@
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/stats-dark.svg" /><img src="./assets/game/stats.svg" width="100%" alt="Character sheet with level, XP, quests, stars, followers and joke attributes" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/hotbar-dark.svg" /><img src="./assets/game/hotbar.svg" width="100%" alt="Hotbar: pickaxe, sword, laptop, docs, quest scroll, ssh key, chai, rubber duck, extra life" /></picture></p>
 </p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/layer-surface-dark.svg" /><img src="./assets/game/layer-surface.svg" width="100%" alt="Surface layer" /></picture></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-quests-dark.svg" /><img src="./assets/game/banner-quests.svg" width="100%" alt="Quest log" /></picture></p>
 
@@ -66,17 +70,23 @@
 
 </details>
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/layer-dirt-dark.svg" /><img src="./assets/game/layer-dirt.svg" width="100%" alt="Dirt layer, depth 8m" /></picture></p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-inventory-dark.svg" /><img src="./assets/game/banner-inventory.svg" width="100%" alt="Inventory" /></picture></p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/inventory-dark.svg" /><img src="./assets/game/inventory.svg" width="100%" alt="Inventory: Python, LangGraph, LangChain, FastAPI, PyTorch, TypeScript, Kotlin, Docker and more, plus some cursed items" /></picture>
 </p>
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/layer-stone-dark.svg" /><img src="./assets/game/layer-stone.svg" width="100%" alt="Stone layer, depth 24m" /></picture></p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-achievements-dark.svg" /><img src="./assets/game/banner-achievements.svg" width="100%" alt="Achievements" /></picture></p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/achievements-dark.svg" /><img src="./assets/game/achievements.svg" width="100%" alt="Achievements: 6 unlocked, Touch Grass and Centered a div still locked" /></picture>
 </p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/layer-ore-dark.svg" /><img src="./assets/game/layer-ore.svg" width="100%" alt="Ore layer, depth 40m" /></picture></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/banner-snake-dark.svg" /><img src="./assets/game/banner-snake.svg" width="100%" alt="The snake" /></picture></p>
 
@@ -159,5 +169,7 @@
 <br>
 
 <p align="center">
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/layer-bedrock-dark.svg" /><img src="./assets/game/layer-bedrock.svg" width="100%" alt="Bedrock" /></picture></p>
+
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/footer-dark.svg" /><img src="./assets/game/footer.svg" width="100%" alt="Game saved. Thanks for playing. Continue? Y / N" /></picture>
 </p>

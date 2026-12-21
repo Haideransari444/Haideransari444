@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import os
 import sys
 import urllib.request
@@ -28,6 +29,9 @@ LIGHT = dict(
     SAGE="#B5C4A1", SAGE_D="#8FA27A", ROSE="#E3B7AE", BUTTER="#EEDC9E", SKY="#B3C9D1", LILAC="#C9BFD8",
     SHADOW="#2F2E2B", WHITE="#FFFFFF", BUBBLE="#FFFFFF",
     SKYBG="#F3EADA", HILL_FAR="#DCE3CF", HILL_NEAR="#C8D3B8", CLOUD="#FFFFFF", NIGHT=False,
+    GRASS="#B5C4A1", GRASS_D="#97AA82", DIRT="#C2A385", DIRT_D="#A88A6C", STONE="#BDB8AE", STONE_D="#A5A096",
+    DEEP="#9A958C", DEEP_D="#85807A", BEDROCK="#5E5B56", BEDROCK_D="#4A4844",
+    TRUNK="#9A7A5C", TRUNK_D="#7E6249", LEAF="#9DB087", LEAF_D="#7F9469",
 )
 # Dark mode is the same world at night: dim, warm, still no harsh colours.
 DARK = dict(
@@ -35,6 +39,9 @@ DARK = dict(
     SAGE="#66775A", SAGE_D="#8EA07C", ROSE="#8E625C", BUTTER="#8F7F4E", SKY="#55707A", LILAC="#6E6482",
     SHADOW="#121310", WHITE="#E6DFD0", BUBBLE="#33352F",
     SKYBG="#1E2228", HILL_FAR="#2B3329", HILL_NEAR="#34402F", CLOUD="#2E333A", NIGHT=True,
+    GRASS="#56684A", GRASS_D="#4A5B40", DIRT="#4F4235", DIRT_D="#433729", STONE="#45453F", STONE_D="#3A3A35",
+    DEEP="#383833", DEEP_D="#2F2F2B", BEDROCK="#1E1E1B", BEDROCK_D="#161614",
+    TRUNK="#4E3F31", TRUNK_D="#41342A", LEAF="#4A5A40", LEAF_D="#3F4D36",
 )
 COWINK = "#2F2E2B"
 COWWHITE = "#F4F0E8"
@@ -361,6 +368,83 @@ ICONS = {
         "##...",
         "#....",
     ],
+    "sword": [
+        "........##",
+        ".......#b#",
+        "......#b#.",
+        ".....#b#..",
+        ".#..#b#...",
+        "..##b#....",
+        "..###.....",
+        ".#t#.#....",
+        "#t#.......",
+        "##........",
+    ],
+    "pick": [
+        ".######...",
+        "#bbbbbb#..",
+        ".##..##b#.",
+        ".....#t#b#",
+        "....#t#.#b",
+        "...#t#...#",
+        "..#t#.....",
+        ".#t#......",
+        "#t#.......",
+        "##........",
+    ],
+    "cup": [
+        "...m..m...",
+        "..m..m....",
+        ".#######..",
+        ".#rrrrr###",
+        ".#rrrrr#.#",
+        ".#rrrrr###",
+        ".#rrrrr#..",
+        "..#####...",
+        ".#######..",
+    ],
+    "heart": [
+        ".##...##.",
+        "#rr#.#rr#",
+        "#rrr#rrr#",
+        "#rrrrrrr#",
+        ".#rrrrr#.",
+        "..#rrr#..",
+        "...#r#...",
+        "....#....",
+    ],
+    "duck": [
+        "...###....",
+        "..#yyy#...",
+        "..#y#yy##.",
+        "..#yyyy#r#",
+        "...#yyy##.",
+        ".###yyy#..",
+        "#yyyyyyy#.",
+        "#yyyyyy#..",
+        ".######...",
+    ],
+    "book": [
+        ".#######..",
+        "#lllllll#.",
+        "#l#####l#.",
+        "#lllllll#.",
+        "#l####ll#.",
+        "#lllllll#.",
+        "#lllllll#.",
+        "#wwwwwww#.",
+        ".#######..",
+    ],
+    "laptop": [
+        ".#########.",
+        ".#bbbbbbb#.",
+        ".#b#####b#.",
+        ".#bbbbbbb#.",
+        ".#########.",
+        "###########",
+        "#mmmmmmmmm#",
+        "###########",
+    ],
     "sun": [
         "..####..",
         ".######.",
@@ -384,7 +468,7 @@ ICONS = {
 def icon(name, x, y, px, c=None, ink=None, override=None):
     c, ink = c or BUTTER, ink or INK
     colors = {"#": ink, "y": BUTTER, "r": ROSE, "g": SAGE, "G": SAGE_D, "b": SKY,
-              "l": LILAC, "w": WHITE, "p": PAPER_2, "m": MUTED, "c": c}
+              "l": LILAC, "w": WHITE, "p": PAPER_2, "m": MUTED, "c": c, "t": TRUNK}
     if override:
         colors.update(override)
     return sprite(ICONS[name], x, y, px, colors)
@@ -400,6 +484,76 @@ def pixel_stars(x, y, n, total=5, px=3):
     for i in range(total):
         out += icon("star", x + i * w, y, px, BUTTER) if i < n else icon("star", x + i * w, y, px, PAPER_2, ink=FAINT)
     return out, total * w
+
+
+# ---------------------------------------------------------------- blocks
+def block(x, y, kind, rng, bs=20):
+    base, dark = {
+        "grass": (GRASS, GRASS_D), "dirt": (DIRT, DIRT_D), "stone": (STONE, STONE_D),
+        "deep": (DEEP, DEEP_D), "bedrock": (BEDROCK, BEDROCK_D), "trunk": (TRUNK, TRUNK_D),
+        "leaf": (LEAF, LEAF_D),
+    }[kind]
+    out = f'<rect x="{x}" y="{y}" width="{bs}" height="{bs}" fill="{base}"/>'
+    q = bs // 5
+    for _ in range(4 if kind != "trunk" else 0):
+        sx, sy = rng.randrange(5) * q, rng.randrange(5) * q
+        out += f'<rect x="{x + sx}" y="{y + sy}" width="{q}" height="{q}" fill="{dark}"/>'
+    if kind == "trunk":
+        for sx in (q, 3 * q):
+            out += f'<rect x="{x + sx}" y="{y}" width="{q}" height="{bs}" fill="{dark}"/>'
+    if kind == "grass":
+        out += f'<rect x="{x}" y="{y}" width="{bs}" height="{q}" fill="{GRASS_D}" opacity=".35"/>'
+    if kind in ("stone", "deep") and rng.random() < (0.10 if kind == "stone" else 0.22):
+        ore = rng.choice([BUTTER, SKY, ROSE, LILAC])
+        for _ in range(3):
+            sx, sy = rng.randrange(1, 4) * q, rng.randrange(1, 4) * q
+            out += f'<rect x="{x + sx}" y="{y + sy}" width="{q}" height="{q}" fill="{ore}"/>'
+    return out
+
+
+def build_layer(kind: str, label: str) -> str:
+    W, H, bs = 1000, 36, 20
+    rng = random.Random(f"layer-{kind}")
+    b = '<defs><clipPath id="strip"><rect x="2" y="8" width="996" height="20" rx="4"/></clipPath></defs>'
+    b += '<g clip-path="url(#strip)">'
+    for x in range(0, W, bs):
+        b += block(x, 8, kind, rng)
+    b += "</g>"
+    b += f'<rect x="2" y="8" width="996" height="20" rx="4" fill="none" stroke="{INK}" stroke-width="2"/>'
+    w = len(label) * 11 * 0.62 + 18
+    b += f'<rect x="{W - 24 - w:.0f}" y="3" width="{w:.0f}" height="30" rx="5" fill="{PAPER}" stroke="{INK}" stroke-width="2"/>'
+    b += t(W - 24 - w / 2, 23, label, 11, 800, anchor="middle", extra='letter-spacing="1"')
+    return svg(W, H, b)
+
+
+def build_hotbar() -> str:
+    items = [("pick", "pickaxe", "for digging through bugs"), ("sword", "sword", "for fighting merge conflicts"),
+             ("laptop", "laptop", "the main weapon"), ("book", "docs", "rarely read, always needed"),
+             ("scroll", "quest scroll", "see quest log"), ("key", "ssh key", "do not share"),
+             ("cup", "chai", "restores all MANA"), ("duck", "rubber duck", "senior debugger"),
+             ("heart", "extra life", "for prod incidents")]
+    slot, gap = 72, 8
+    W = 1000
+    total = len(items) * slot + (len(items) - 1) * gap
+    x0 = (W - total) / 2
+    H = 150
+    style = ("@keyframes sel{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}"
+             ".sel{animation:sel 1.6s steps(2) infinite}")
+    b = card(x0 - 18, 10, total + 36, slot + 28, PAPER_2, r=10, shadow=5)
+    for i, (ico, name, _) in enumerate(items):
+        x, y = x0 + i * (slot + gap), 24
+        b += f'<rect x="{x}" y="{y}" width="{slot}" height="{slot}" rx="6" fill="{PAPER}" stroke="{INK}" stroke-width="2"/>'
+        b += f'<rect x="{x + 4}" y="{y + slot - 8}" width="{slot - 8}" height="4" rx="2" fill="{PAPER_2}"/>'
+        iw, ih = icon_size(ico, 4)
+        g = icon(ico, x + (slot - iw) / 2, y + (slot - ih) / 2 - 2, 4)
+        b += f'<g class="sel">{g}</g>' if i == 0 else g
+        b += t(x + 8, y + 16, str(i + 1), 10, 800, MUTED)
+    sx = x0
+    b += f'<rect x="{sx - 5}" y="19" width="{slot + 10}" height="{slot + 10}" rx="9" fill="none" stroke="{BUTTER}" stroke-width="4"/>'
+    b += f'<rect x="{sx - 8}" y="16" width="{slot + 16}" height="{slot + 16}" rx="11" fill="none" stroke="{INK}" stroke-width="2"/>'
+    _, name, note = items[0]
+    b += t(W / 2, 136, f"slot 1  ·  {name}  ·  {note}", 13, 700, MUTED, "middle", extra='xml:space="preserve"')
+    return svg(W, H, b, style)
 
 
 # ---------------------------------------------------------------- banners
@@ -483,7 +637,7 @@ def build_dialog() -> str:
 
 # ---------------------------------------------------------------- cards
 def build_header() -> str:
-    W, H = 1000, 340
+    W, H = 1000, 372
     style = (
         "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
         "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}"
@@ -504,12 +658,12 @@ def build_header() -> str:
     b += f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" fill="{SKYBG}"/>'
     # sun
     if NIGHT:
-        b += icon("sun", 860, 40, 7, override={"#": "#D9D2C0"})
-        b += f'<rect x="874" y="54" width="14" height="14" fill="#BFB8A6"/><rect x="896" y="76" width="7" height="7" fill="#BFB8A6"/>'
+        b += icon("sun", 800, 40, 7, override={"#": "#D9D2C0"})
+        b += f'<rect x="814" y="54" width="14" height="14" fill="#BFB8A6"/><rect x="836" y="76" width="7" height="7" fill="#BFB8A6"/>'
         for i, (sx, sy) in enumerate([(120, 40), (300, 70), (470, 34), (610, 90), (720, 48), (950, 120), (40, 120), (800, 150), (560, 150)]):
             b += f'<rect class="tw{i % 3}" x="{sx}" y="{sy}" width="4" height="4" fill="#CFC8B6"/>'
     else:
-        b += icon("sun", 860, 40, 7, override={"#": BUTTER})
+        b += icon("sun", 800, 40, 7, override={"#": BUTTER})
     # drifting clouds (two copies each so the loop is seamless)
     cloud = {"#": CLOUD}
     for cls, y, xs, px in (("d1", 50, (250, 700), 5), ("d2", 96, (520, 960), 4)):
@@ -518,28 +672,27 @@ def build_header() -> str:
             for x in xs:
                 b += icon("cloud", x + off, y, px, override=cloud)
         b += "</g>"
-    # stepped hills: far, then near
-    ground = 262
-    far = [(0, 236), (120, 226), (240, 218), (330, 224), (430, 232), (560, 222), (690, 212), (800, 220), (900, 230)]
-    for i, (x0, top) in enumerate(far):
-        x1 = far[i + 1][0] if i + 1 < len(far) else W
-        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="{HILL_FAR}"/>'
-    near = [(0, 250), (200, 244), (380, 250), (620, 246), (820, 252)]
-    for i, (x0, top) in enumerate(near):
-        x1 = near[i + 1][0] if i + 1 < len(near) else W
-        b += f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{ground - top}" fill="{HILL_NEAR}"/>'
-    b += f'<rect x="0" y="{ground}" width="{W}" height="{H - ground}" fill="{SAGE}"/>'
-    b += f'<rect x="0" y="{ground}" width="{W}" height="3" fill="{SAGE_D}"/>'
-    # grass tufts
-    for i in range(24, W - 20, 46):
-        jit = (i * 7) % 17
-        b += f'<rect x="{i + jit}" y="{ground + 14 + jit % 9}" width="4" height="4" fill="{SAGE_D}"/>'
-        b += f'<rect x="{i + jit + 6}" y="{ground + 10 + jit % 9}" width="4" height="8" fill="{SAGE_D}"/>'
+    # block terrain
+    ground, bs = 250, 20
+    rng = random.Random("terrain")
+    raise_by = {13: 1, 14: 2, 15: 2, 16: 1, 24: 1, 25: 1}
+    for col in range(0, W // bs + 1):
+        top = ground - raise_by.get(col, 0) * bs
+        for y in range(top, H, bs):
+            kind = "grass" if y == top else "dirt" if y < ground + 3 * bs else "stone"
+            b += block(col * bs, y, kind, rng)
+    # tree
+    for y in (ground - 20, ground - 40, ground - 60):
+        b += block(920, y, "trunk", rng)
+    for lx, ly in [(880, ground - 100), (900, ground - 100), (920, ground - 100), (940, ground - 100), (960, ground - 100),
+                   (880, ground - 80), (900, ground - 80), (940, ground - 80), (960, ground - 80),
+                   (900, ground - 120), (920, ground - 120), (940, ground - 120), (920, ground - 80)]:
+        b += block(lx, ly, "leaf", rng)
     # fence on the right
-    for i, x in enumerate(range(700, 960, 26)):
-        b += f'<rect x="{x}" y="{ground - 30}" width="6" height="34" fill="{MUTED}"/>'
-    b += f'<rect x="696" y="{ground - 22}" width="270" height="5" fill="{MUTED}"/>'
-    b += f'<rect x="696" y="{ground - 10}" width="270" height="5" fill="{MUTED}"/>'
+    for i, x in enumerate(range(620, 860, 26)):
+        b += f'<rect x="{x}" y="{ground - 30}" width="6" height="30" fill="{TRUNK_D}"/>'
+    b += f'<rect x="616" y="{ground - 24}" width="240" height="5" fill="{TRUNK}"/>'
+    b += f'<rect x="616" y="{ground - 12}" width="240" height="5" fill="{TRUNK}"/>'
     # cow standing on the ground
     colors = {"#": COWINK, "w": COWWHITE, "p": "#E3B7AE"}
     px = 7
@@ -796,6 +949,12 @@ def build_all(stats: dict) -> dict:
         "snake.svg": build_snake(stats["calendar"]),
         "quest-locked.svg": build_locked_quest(),
         "doors.svg": build_doors(),
+        "hotbar.svg": build_hotbar(),
+        "layer-surface.svg": build_layer("grass", "SURFACE"),
+        "layer-dirt.svg": build_layer("dirt", "DEPTH 8m"),
+        "layer-stone.svg": build_layer("stone", "DEPTH 24m"),
+        "layer-ore.svg": build_layer("deep", "DEPTH 40m"),
+        "layer-bedrock.svg": build_layer("bedrock", "BEDROCK"),
         "label-active.svg": build_label("ACTIVE", "currently grinding these", BUTTER),
         "label-main.svg": build_label("COMPLETED", "loot claimed, bosses defeated", SAGE),
         "banner-quests.svg": build_banner("QUEST LOG", "every card is a repo. click one to enter.", "scroll", BUTTER),
