@@ -1,0 +1,40 @@
+name: Save game (refresh XP + stats)
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # daily, midnight in Islamabad
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/build_cards.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_cards.py
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add assets/game
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "save game: refresh xp and stats"
+            git pull --rebase origin main
+            git push
+          fi
