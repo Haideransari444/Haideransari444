@@ -31,8 +31,8 @@
 <td width="50%"><a href="#private-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-orbit-dark.svg" /><img src="./assets/game/quest-orbit.svg" width="100%" alt="ORBIT: Matrix chat client (private repo)" /></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://github.com/Haideransari444/Education-"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-education-dark.svg" /><img src="./assets/game/quest-education.svg" width="100%" alt="AI Core: visual AI playground" /></picture></a></td>
-<td width="50%"><a href="https://github.com/Haideransari444/JEPA-EC-"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-jepa-ec-dark.svg" /><img src="./assets/game/quest-jepa-ec.svg" width="100%" alt="JEPA-EC: understanding JEPA models" /></picture></a></td>
+<td width="50%"><a href="https://github.com/Haideransari444/Education"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-education-dark.svg" /><img src="./assets/game/quest-education.svg" width="100%" alt="AI Core: visual AI playground" /></picture></a></td>
+<td width="50%"><a href="https://github.com/Haideransari444/JEPA-EC"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/game/quest-jepa-ec-dark.svg" /><img src="./assets/game/quest-jepa-ec.svg" width="100%" alt="JEPA-EC: understanding JEPA models" /></picture></a></td>
 </tr>
 </table>
 

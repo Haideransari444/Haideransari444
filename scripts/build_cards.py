@@ -55,9 +55,9 @@ ACTIVE_QUESTS = [
          loot="Python · Asterisk · React · Docker", diff=5),
     dict(repo="ORBIT", private=True, title="ORBIT", desc="Matrix chat client for Android + desktop with voice, video, screen share",
          loot="Kotlin · Compose MP · WebRTC", diff=5),
-    dict(repo="Education-", title="AI Core", desc="Open-source playground that explains AI visually, one visualizer at a time",
+    dict(repo="Education", title="AI Core", desc="Open-source playground that explains AI visually, one visualizer at a time",
          loot="React · TypeScript · Vite", diff=4),
-    dict(repo="JEPA-EC-", title="JEPA-EC", desc="Reading the JEPA papers until the architecture finally makes sense",
+    dict(repo="JEPA-EC", title="JEPA-EC", desc="Reading the JEPA papers until the architecture finally makes sense",
          loot="Python · PyTorch · patience", diff=5),
 ]
 
